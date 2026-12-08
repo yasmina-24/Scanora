@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scanora - Free QR Code Generator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#17243b}
+header{background:#142b49;color:white;padding:24px 16px;text-align:center}
+header h1{margin:0;font-size:32px}
+header p{color:#d5e4f5}
+main{max-width:650px;margin:28px auto;padding:20px}
+.card{background:white;border-radius:18px;padding:24px;box-shadow:0 5px 25px #162c4512}
+label{display:block;margin:15px 0 7px;font-weight:bold}
+input,textarea,select{width:100%;padding:13px;border:1px solid #ccd5e0;border-radius:9px;font-size:16px}
+textarea{min-height:90px}
+button{border:0;border-radius:9px;padding:13px 18px;background:#1769aa;color:white;font-size:16px;cursor:pointer;margin-top:15px}
+button:hover{background:#105486}
+.colors{display:flex;gap:20px;flex-wrap:wrap}
+.colors input{width:55px;height:40px;padding:3px}
+#qrcode{display:flex;justify-content:center;margin:25px auto}
+#result{text-align:center}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+<header>
+<h1>Scanora</h1>
+<p>Free QR Code Generator</p>
+</header>
+<main>
+<div class="card">
+<h2>أنشئ رمز QR مجاناً</h2>
+<label>نوع الرمز</label>
+<select id="type" onchange="changeType()">
+<option value="url">رابط موقع</option>
+<option value="text">نص</option>
+<option value="whatsapp">WhatsApp</option>
+<option value="wifi">Wi-Fi</option>
+<option value="email">البريد الإلكتروني</option>
+</select>
+
+<div id="urlBox">
+<label>أدخل الرابط</label>
+<input id="url" placeholder="https://example.com">
+</div>
+<div id="textBox" class="hidden">
+<label>اكتب النص</label>
+<textarea id="text" placeholder="اكتب رسالتك هنا"></textarea>
+</div>
+<div id="whatsappBox" class="hidden">
+<label>رقم الهاتف مع رمز الدولة</label>
+<input id="phone" placeholder="مثلاً 96170123456">
+<label>الرسالة</label>
+<input id="message" placeholder="مرحباً">
+</div>
+<div id="wifiBox" class="hidden">
+<label>اسم شبكة Wi-Fi</label>
+<input id="ssid" placeholder="اسم الشبكة">
+<label>كلمة المرور</label>
+<input id="password" placeholder="كلمة المرور">
+<label>نوع الحماية</label>
+<select id="security">
+<option value="WPA">WPA/WPA2</option>
+<option value="WEP">WEP</option>
+<option value="nopass">بدون كلمة مرور</option>
+</select>
+</div>
+<div id="emailBox" class="hidden">
+<label>البريد الإلكتروني</label>
+<input id="email" placeholder="name@example.com">
+<label>الموضوع</label>
+<input id="subject" placeholder="الموضوع">
+</div>
+
+<label>لون الرمز والخلفية</label>
+<div class="colors">
+<div>لون الرمز <input type="color" id="dark" value="#142b49"></div>
+<div>لون الخلفية <input type="color" id="light" value="#ffffff"></div>
+</div>
+<button onclick="generate()">إنشاء QR Code</button>
+<div id="result">
+<div id="qrcode"></div>
+<button id="download" class="hidden" onclick="saveQR()">تحميل PNG</button>
+</div>
+</div>
+</main>
+<footer>
+<p>Scanora © 2026 | Free QR Code Generator</p>
+<p>Simple • Fast • Private</p>
+</footer>
+
+<script>
+function changeType(){
+const t=document.getElementById('type').value;
+['url','text','whatsapp','wifi','email'].forEach(x=>{
+document.getElementById(x+'Box').classList.toggle('hidden',x!==t);
+});
+}
+function generate(){
+const t=document.getElementById('type').value;
+let data='';
+if(t==='url'){
+data=document.getElementById('url').value.trim();
+if(!data)return alert('أدخل الرابط أولاً');
+if(!/^https?:\/\//i.test(data))data='https://'+data;
+}
+if(t==='text'){
+data=document.getElementById('text').value.trim();
+if(!data)return alert('اكتب النص أولاً');
+}
+if(t==='whatsapp'){
+let p=document.getElementById('phone').value.replace(/\D/g,'');
+if(!p)return alert('أدخل رقم الهاتف');
+let m=encodeURIComponent(document.getElementById('message').value);
+data='https://wa.me/'+p+(m?'?text='+m:'');
+}
+if(t==='wifi'){
+let s=document.getElementById('ssid').value;
+let p=document.getElementById('password').value;
+let sec=document.getElementById('security').value;
+if(!s)return alert('أدخل اسم الشبكة');
+data='WIFI:T:'+sec+';S:'+s+';P:'+p+';;';
+}
+if(t==='email'){
+let e=document.getElementById('email').value.trim();
+if(!e)return alert('أدخل البريد الإلكتروني');
+let s=encodeURIComponent(document.getElementById('subject').value);
+data='mailto:'+e+'?subject='+s;
+}
+const area=document.getElementById('qrcode');
+area.innerHTML='';
+new QRCode(area,{text:data,width:220,height:220,colorDark:document.getElementById('dark').value,colorLight:document.getElementById('light').value,correctLevel:QRCode.CorrectLevel.H});
+document.getElementById('download').classList.remove('hidden');
+}
+function saveQR(){
+const area=document.getElementById('qrcode');
+const canvas=area.querySelector('canvas');
+const img=area.querySelector('img');
+let url=canvas?canvas.toDataURL('image/png'):img.src;
+const a=document.createElement('a');
+a.href=url;a.download='scanora-qr.png';a.click();
+}
+</script>
+</body>
+</html>
